@@ -1,0 +1,20 @@
+# Creates the draft release for a tag; the files are uploaded to the draft, then it is published.
+name: Draft release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+permissions:
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/contents/notes/$TAG.md" -H 'Accept: application/vnd.github.raw' > notes.md
+          gh release create "$TAG" -R "$REPO" --draft --title "HopTunnel $TAG" --notes-file notes.md --target main
